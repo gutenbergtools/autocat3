@@ -647,18 +647,32 @@ class OpenSearch(object):
         if format_:
             self.format = 'html' if format_ == 'mobile' else format_
             self.mediatype = mt[format_]
-            self.opensearch_support = 1 if format_ == 'opds' else 2
+            self.opensearch_support = 2
+
+            if self.format == 'opds':
+                [_, _, opensearch_support] = self.get_format_from_user_agent()
+
+                # default to opensearch_support of 1 for the opds format
+                # if no value was determined from the UA
+                self.opensearch_support = opensearch_support or 1
+
             return
 
-        # no specific format requested
+        # no specific format requested, detect from UA
+        [format_, mediatype, opensearch_support] = self.get_format_from_user_agent()
 
-        ua = self.user_agent
+        self.format = format_
+        self.mediatype = mediatype
+        self.opensearch_support = opensearch_support
 
+    def get_format_from_user_agent(self):
         format_ = 'html'
         mediatype = 'text/html'
         opensearch_support = 0
 
         # user accessed the mobile site
+
+        ua = self.user_agent
 
         # known OPDS consumers
         # 'stanza' is the older opds-ish format supported by stanza et al.
@@ -714,10 +728,7 @@ class OpenSearch(object):
                 mediatype = mt.opds
                 opensearch_support = 1
 
-        self.format = format_
-        self.mediatype = mediatype
-        self.opensearch_support = opensearch_support
-
+        return [format_, mediatype, opensearch_support]
 
     def log_request(self, page):
         """ Log the request params. Now a dummy. """
