@@ -21,6 +21,7 @@ import re
 import os
 
 import cherrypy
+from cherrypy.lib import caching
 import routes
 import requests
 import requests_oauthlib
@@ -137,10 +138,13 @@ class CloudStorage (object):
         self.urlgen = urlgen
         self.ebook = None
 
-    # Enable sessions for this page and force no-caching by proxies
-    @cherrypy.config(**{'tools.sessions.on': True, 'tools.expires.secs': 0, 'tools.expires.force': True})
+    # Enable sessions for this page
+    @cherrypy.config(**{'tools.sessions.on': True})
     def index (self, **kwargs):
         """ Output the page. """
+
+        # Don't cache pages that use sessions
+        caching.expires(secs=0, force=True)
 
         #
         # OAuth 2.0 flow see:

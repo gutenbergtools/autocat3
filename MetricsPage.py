@@ -12,6 +12,7 @@ import resource
 import threading
 
 import cherrypy
+from cherrypy.lib import caching
 from cherrypy.lib.sessions import MemcachedSession
 from Page import Page
 
@@ -22,6 +23,9 @@ class MetricsPage (Page):
     @cherrypy.config(**{'tools.sessions.on': True})
     def index (self, **dummy_kwargs):
         """ return metrics. """
+
+        # Don't cache pages that use sessions
+        caching.expires(secs=0, force=True)
 
         core_metrics = {
             "autocat3_total_threads": threading.active_count(),
