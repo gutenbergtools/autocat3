@@ -28,7 +28,7 @@ from unittest.mock import MagicMock, Mock, patch
 
 import cherrypy
 
-from OPDS2 import OPDSFeed, _CACHE, _json_error_page, cached
+from OPDS2 import OPDSFeed, OPDS_MOUNT_CONFIG, _CACHE, _json_error_page, cached
 from . import feeds
 from .database import Catalog, QueryTimeout, request_budget
 from .constants import OPDS_PUBLICATION_TYPE, SortDirection
@@ -198,6 +198,15 @@ class FeedHandlerTests(unittest.TestCase):
         feed.search(query="love")
         self.assertEqual(catalog.execute.call_count, 2)
         self.assertEqual(cherrypy.response.headers["Surrogate-Control"], "no-store")
+
+    def test_mount_config_caches_feeds_for_a_day_unless_overridden(self):
+        headers = dict(OPDS_MOUNT_CONFIG["/opds"]["tools.response_headers.headers"])
+        self.assertEqual(headers["Surrogate-Control"], "max-age=86400")
+        # Normal handlers leave the mount header in effect. Only search
+        # and error handlers replace it, which other tests cover.
+        feed, _catalog = make_feed()
+        feed.index()
+        self.assertNotIn("Surrogate-Control", cherrypy.response.headers)
 
     def test_search_timeout_is_a_503(self):
         feed, catalog = make_feed()
