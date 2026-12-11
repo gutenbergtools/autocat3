@@ -123,11 +123,20 @@ class PageBuilder:
                 # inside the browsable window, where the cost is bounded
                 # and the counts are useful for narrowing. Above it, the
                 # feed still gets sort links and the static language list.
-                if (
+                facet_scope_is_small = (
                     with_facets
                     and result["total"] is not None
                     and result["total"] <= MAX_RESULTS
-                ):
+                )
+                # A facet ignores its own selection, so a filtered result
+                # can still hide a huge scope. Check the unfiltered scope
+                # too when a filter is active. Every facet only adds
+                # filters to it, so this bounds all of them.
+                if facet_scope_is_small and (listing.lang or subject_id is not None):
+                    facet_scope_is_small = (
+                        self.catalog.count(scope(self._query())) <= MAX_RESULTS
+                    )
+                if facet_scope_is_small:
                     facet_counts = self.catalog.get_opds_facets(
                         scope,
                         lang=listing.lang,

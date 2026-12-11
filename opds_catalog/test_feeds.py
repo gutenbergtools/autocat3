@@ -326,6 +326,21 @@ class FeedHandlerTests(unittest.TestCase):
         feed.search(query="love")
         catalog.get_opds_facets.assert_called_once()
 
+    def test_facets_also_need_a_small_unfiltered_scope(self):
+        # A facet ignores its own selection, so filtering by French can hide
+        # that the language facet would still scan the whole catalog.
+        feed, catalog = make_feed(result_page(total=5000))
+        catalog.count = Mock(return_value=77764)
+        with patch("opds_catalog.pages.language_label", str):
+            feed.search(lang="fr")
+        catalog.get_opds_facets.assert_not_called()
+
+        feed, catalog = make_feed(result_page(total=5000))
+        catalog.count = Mock(return_value=5000)
+        with patch("opds_catalog.pages.language_label", str):
+            feed.search(lang="fr")
+        catalog.get_opds_facets.assert_called_once()
+
 
 class SchemaValidationTests(unittest.TestCase):
     """Each kind of successful page must be valid against the OPDS schema."""
