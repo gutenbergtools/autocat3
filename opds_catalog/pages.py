@@ -167,7 +167,7 @@ class PageBuilder:
             )
             if result["results"]:
                 return feeds.publications_group(
-                    name,
+                    f"Seasonal: {name}",
                     result["total"],
                     f"{Endpoint.BOOKSHELVES}?id={shelf_id}",
                     result["results"],
@@ -181,8 +181,10 @@ class PageBuilder:
             group = top_group(title, order)
             if group:
                 groups.append(group)
-        seasonal = feeds.rotated(list(SEASONAL_SHELVES[date.today().month]))
-        for shelf_id, name in seasonal[:2]:
+        seasonal = list(SEASONAL_SHELVES[date.today().month])
+        # The first shelf is the month's core and always leads. The second
+        # slot rotates through the rest so the page still changes daily.
+        for shelf_id, name in (seasonal[:1] + feeds.rotated(seasonal[1:]))[:2]:
             group = featured_group(shelf_id, name)
             if group:
                 groups.append(group)

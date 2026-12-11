@@ -204,7 +204,7 @@ def navigation_group() -> Dict:
     return {
         "metadata": {"title": "Navigation", "numberOfItems": 2},
         "navigation": [
-            nav(Endpoint.BOOKSHELVES, "Browse Reading Lists"),
+            nav(Endpoint.BOOKSHELVES, "Browse all Reading Lists"),
             nav(Endpoint.LOCCS, "Browse Library Classifications"),
         ],
     }

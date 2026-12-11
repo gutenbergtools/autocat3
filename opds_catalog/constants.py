@@ -91,22 +91,31 @@ COMMON_LANGUAGES = (
 # Books shown in each preview group of the index and category feeds.
 SAMPLE_LIMIT = 15
 
-# Featured homepage shelves by month. The homepage rotates through each
-# month's pool daily and shows the first two shelves. Names match the
-# bookshelves table.
+# Featured homepage shelves by month, most important first. The first
+# shelf is the month's core and always leads the homepage. The rest rotate
+# into the second slot daily. Names match the bookshelves table.
 SEASONAL_SHELVES = {
-    1: ((82, "Adventure"), (13, "Best Books Ever Listings"), (68, "Science Fiction")),
-    2: ((60, "Poetry"), (47, "Love"), (6, "African American Writers"), (39, "Gothic Fiction")),
-    3: ((403, "Science Fiction by Women"), (115, "Botany"), (154, "Animals-Wild-Birds")),
-    4: ((115, "Botany"), (150, "Animal"), (60, "Poetry"), (216, "Children's Myths, Fairy Tales, etc.")),
-    5: ((75, "Travel"), (41, "Historical Fiction"), (20, "Children's Literature"), (240, "Mother Earth")),
-    6: ((75, "Travel"), (82, "Adventure"), (152, "Animals-Wild")),
+    1: ((6, "African American Writers"), (13, "Best Books Ever Listings"),
+        (82, "Adventure"), (68, "Science Fiction")),
+    2: ((6, "African American Writers"), (47, "Love"), (60, "Poetry"),
+        (39, "Gothic Fiction")),
+    3: ((403, "Science Fiction by Women"), (115, "Botany"),
+        (154, "Animals-Wild-Birds")),
+    4: ((60, "Poetry"), (115, "Botany"),
+        (216, "Children's Myths, Fairy Tales, etc."), (150, "Animal")),
+    5: ((20, "Children's Literature"), (240, "Mother Earth"), (75, "Travel"),
+        (41, "Historical Fiction")),
+    6: ((6, "African American Writers"), (75, "Travel"), (82, "Adventure"),
+        (152, "Animals-Wild")),
     7: ((75, "Travel"), (82, "Adventure"), (152, "Animals-Wild")),
     8: ((75, "Travel"), (82, "Adventure"), (152, "Animals-Wild")),
-    9: ((67, "School Stories"), (20, "Children's Literature"), (46, "Language Education")),
+    9: ((67, "School Stories"), (20, "Children's Literature"),
+        (46, "Language Education")),
     10: ((42, "Horror"), (39, "Gothic Fiction"), (30, "Detective Fiction")),
-    11: ((141, "US Civil War"), (142, "World War I"), (16, "Biographies")),
-    12: ((23, "Christmas"), (22, "Children's Picture Books"), (20, "Children's Literature")),
+    11: ((419, "Cookbooks and Cooking"), (16, "Biographies"),
+         (142, "World War I"), (141, "US Civil War")),
+    12: ((23, "Christmas"), (22, "Children's Picture Books"),
+         (20, "Children's Literature")),
 }
 
 

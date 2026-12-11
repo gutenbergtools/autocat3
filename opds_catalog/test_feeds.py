@@ -254,10 +254,12 @@ class FeedHandlerTests(unittest.TestCase):
 
     def test_seasonal_shelves_cover_every_month(self):
         self.assertEqual(set(SEASONAL_SHELVES), set(range(1, 13)))
-        december = [sid for sid, _name in SEASONAL_SHELVES[12]]
-        self.assertIn(23, december)
-        october = [sid for sid, _name in SEASONAL_SHELVES[10]]
-        self.assertIn(42, october)
+        # The month's core shelf leads its pool.
+        self.assertEqual(SEASONAL_SHELVES[12][0][0], 23)  # Christmas in December
+        self.assertEqual(SEASONAL_SHELVES[2][0][0], 6)    # Black history in February
+        self.assertEqual(SEASONAL_SHELVES[10][0][0], 42)  # Horror in October
+        for pool in SEASONAL_SHELVES.values():
+            self.assertEqual(len(pool), len({sid for sid, _name in pool}))
 
     def test_fixed_pages_use_worker_cache_but_book_pages_do_not(self):
         _CACHE.clear()
