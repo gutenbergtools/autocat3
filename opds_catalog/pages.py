@@ -99,6 +99,7 @@ class PageBuilder:
         facet_scope: Optional[Dict] = None,
         subject_id: Optional[int] = None,
         include_subjects: bool = True,
+        with_facets: bool = True,
         crosswalk: Crosswalk = OPDS_SMALL,
     ) -> Dict:
         """Build a book feed for search or one shelf, LoCC leaf or subject."""
@@ -117,12 +118,15 @@ class PageBuilder:
                         "sort_order": listing.sort_order,
                     },
                 )
-                facet_counts = self.catalog.get_opds_facets(
-                    scope,
-                    lang=listing.lang,
-                    subject_id=subject_id,
-                    include_subjects=include_subjects,
-                )
+                if with_facets:
+                    facet_counts = self.catalog.get_opds_facets(
+                        scope,
+                        lang=listing.lang,
+                        subject_id=subject_id,
+                        include_subjects=include_subjects,
+                    )
+                else:
+                    facet_counts = {"subjects": None, "languages": None}
                 return feeds.results_feed(
                     urls,
                     result,

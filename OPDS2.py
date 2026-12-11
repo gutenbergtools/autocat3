@@ -307,8 +307,9 @@ class OPDSFeed(PageBuilder):
         modified_since = (modified_since or "").strip()
 
         # An empty search is a full catalog scan with facets. Send it to the
-        # cached root feed instead.
-        if not (
+        # cached root feed instead. A sort-only listing is browse, so it runs
+        # but skips facets, which are not useful over the whole catalog.
+        filtered = bool(
             query
             or locc
             or listing.lang
@@ -316,7 +317,8 @@ class OPDSFeed(PageBuilder):
             or author_id is not None
             or subject_id is not None
             or bookshelf_id is not None
-        ):
+        )
+        if not filtered and not listing.sort:
             raise cherrypy.HTTPRedirect(Endpoint.ROOT, status=HTTPStatus.FOUND)
 
         def scope(q):
@@ -354,6 +356,7 @@ class OPDSFeed(PageBuilder):
             },
             subject_id=subject_id,
             crosswalk=crosswalk,
+            with_facets=filtered,
         )
 
 

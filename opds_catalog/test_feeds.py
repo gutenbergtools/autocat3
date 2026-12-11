@@ -308,6 +308,14 @@ class FeedHandlerTests(unittest.TestCase):
         self.assertIn("x" * 200, params.values())
         self.assertIn("Y" * 10, params.values())
 
+    def test_sort_only_listing_skips_facets(self):
+        feed, catalog = make_feed()
+        with patch("opds_catalog.pages.language_label", str):
+            feed.search(sort="downloads", sort_order="desc")
+        catalog.get_opds_facets.assert_not_called()
+        feed.search(query="love")
+        catalog.get_opds_facets.assert_called_once()
+
 
 class SchemaValidationTests(unittest.TestCase):
     """Each kind of successful page must be valid against the OPDS schema."""
