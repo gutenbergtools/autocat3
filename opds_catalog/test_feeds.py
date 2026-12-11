@@ -31,7 +31,7 @@ import cherrypy
 from OPDS2 import OPDSFeed, OPDS_MOUNT_CONFIG, _CACHE, _json_error_page, cached
 from . import feeds
 from .database import Catalog, QueryTimeout, request_budget
-from .constants import OPDS_PUBLICATION_TYPE, SortDirection
+from .constants import OPDS_PUBLICATION_TYPE, SEASONAL_SHELVES, SortDirection
 from .publications import crosswalk_opds
 from .validation import validate_feed, validate_publication
 from .request_helpers import flag, optional_int, sort_direction
@@ -253,6 +253,13 @@ class FeedHandlerTests(unittest.TestCase):
         catalog.execute.side_effect = RuntimeError("database unavailable")
         with self.assertRaisesRegex(RuntimeError, "database unavailable"):
             feed.search(query="love")
+
+    def test_seasonal_shelves_cover_every_month(self):
+        self.assertEqual(set(SEASONAL_SHELVES), set(range(1, 13)))
+        december = [sid for sid, _name in SEASONAL_SHELVES[12]]
+        self.assertIn(23, december)
+        october = [sid for sid, _name in SEASONAL_SHELVES[10]]
+        self.assertIn(42, october)
 
     def test_fixed_pages_use_worker_cache_but_book_pages_do_not(self):
         _CACHE.clear()

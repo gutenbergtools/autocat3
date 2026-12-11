@@ -26,6 +26,7 @@ __all__ = [
     "SORT_FACETS",
     "COMMON_LANGUAGES",
     "SAMPLE_LIMIT",
+    "SEASONAL_SHELVES",
     "MAX_RESULTS",
     "MAX_QUERY_LENGTH",
     "MAX_LOCC_LENGTH",
@@ -90,6 +91,24 @@ COMMON_LANGUAGES = (
 
 # Books shown in each preview group of the index and category feeds.
 SAMPLE_LIMIT = 15
+
+# Featured homepage shelves by month. The homepage rotates through each
+# month's pool daily and shows the first two shelves. Names match the
+# bookshelves table.
+SEASONAL_SHELVES = {
+    1: ((82, "Adventure"), (13, "Best Books Ever Listings"), (68, "Science Fiction")),
+    2: ((60, "Poetry"), (39, "Gothic Fiction"), (41, "Historical Fiction")),
+    3: ((403, "Science Fiction by Women"), (115, "Botany"), (154, "Animals-Wild-Birds")),
+    4: ((115, "Botany"), (150, "Animal"), (216, "Children's Myths, Fairy Tales, etc.")),
+    5: ((75, "Travel"), (41, "Historical Fiction"), (20, "Children's Literature")),
+    6: ((75, "Travel"), (82, "Adventure"), (152, "Animals-Wild")),
+    7: ((75, "Travel"), (82, "Adventure"), (152, "Animals-Wild")),
+    8: ((75, "Travel"), (82, "Adventure"), (152, "Animals-Wild")),
+    9: ((67, "School Stories"), (20, "Children's Literature"), (46, "Language Education")),
+    10: ((42, "Horror"), (39, "Gothic Fiction"), (30, "Detective Fiction")),
+    11: ((141, "US Civil War"), (142, "World War I"), (16, "Biographies")),
+    12: ((23, "Christmas"), (22, "Children's Picture Books"), (20, "Children's Literature")),
+}
 
 
 class OrderBy(str, Enum):
@@ -371,31 +390,6 @@ class CuratedBookshelves(Enum):
     def shelf_names(self) -> Tuple[str, ...]:
         """Display labels for this category's shelves."""
         return tuple(name for _, name in self.shelves)
-
-    @classmethod
-    def homepage_order(cls) -> Tuple["CuratedBookshelves", ...]:
-        """Categories in the order the homepage previews them.
-
-        Broad, everyday interests come first: fiction and recommended
-        reading, then children's books, history and science. Reference,
-        magazines and other-language shelves follow, since they serve
-        narrower audiences. The browse page is alphabetical. This order
-        only shapes the homepage.
-        """
-        return (
-            cls.LITERATURE,
-            cls.RECOMMENDED_LISTS,
-            cls.CHILDREN_YOUNG_ADULT,
-            cls.HISTORY_WARS,
-            cls.COUNTRIES_REGIONS,
-            cls.SCIENCE_TECHNOLOGY,
-            cls.RELIGION_PHILOSOPHY,
-            cls.SOCIETY_LAW_EDUCATION,
-            cls.NATURE_ANIMALS_TRAVEL,
-            cls.ARTS_MUSIC,
-            cls.PERIODICALS,
-            cls.WORLD_LANGUAGES,
-        )
 
     @classmethod
     def named(cls, name: str) -> Optional["CuratedBookshelves"]:

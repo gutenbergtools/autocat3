@@ -15,6 +15,7 @@ where they occur.
 
 """
 
+from datetime import date
 from typing import Callable, Dict, List, Optional
 
 import cherrypy
@@ -23,6 +24,7 @@ from . import feeds
 from .database import Catalog, QueryTimeout, request_budget
 from .constants import (
     SAMPLE_LIMIT,
+    SEASONAL_SHELVES,
     Crosswalk,
     CuratedBookshelves,
     Endpoint,
@@ -82,16 +84,6 @@ class PageBuilder:
         )
         feeds.mark_seen(seen, result.get("results", []))
         return result
-
-    def _category_count(self, cat: CuratedBookshelves) -> int:
-        """Count distinct books across all shelves in a category."""
-        q = self._query().where(
-            "EXISTS (SELECT 1 FROM mn_books_bookshelves mbb "
-            "WHERE mbb.fk_books = book_id "
-            "AND mbb.fk_bookshelves = ANY(:shelf_ids))",
-            shelf_ids=[sid for sid, _ in cat.shelves],
-        )
-        return self.catalog.count(q)
 
     def _books_on_class(self, code: str) -> int:
         """Count books filed directly on a top-level LoCC class."""
@@ -163,7 +155,6 @@ class PageBuilder:
 
     def _build_index(self) -> Dict:
         """Build the root feed with popular and recently added publications."""
-        seen = set()
 
         def top_group(title: str, order: OrderBy):
             result = self.catalog.execute(
@@ -171,7 +162,6 @@ class PageBuilder:
                     1, SAMPLE_LIMIT
                 ]
             )
-            feeds.mark_seen(seen, result["results"])
             if result["results"]:
                 return feeds.publications_group(
                     title,
@@ -180,17 +170,19 @@ class PageBuilder:
                     result["results"],
                 )
 
-        def category_group(cat: CuratedBookshelves):
-            shelves = feeds.rotated(cat.shelves)
-            for shelf_id, _shelf_name in shelves:
-                result = self._shelf_sample(shelf_id, seen, with_count=False)
-                if result["results"]:
-                    return feeds.publications_group(
-                        cat.genre,
-                        self._category_count(cat),
-                        f"{Endpoint.BOOKSHELF_GROUPS}?category={cat.name}",
-                        result["results"],
-                    )
+        def featured_group(shelf_id: int, name: str):
+            result = self.catalog.execute(
+                self._query(OPDS_SMALL)
+                .bookshelf_id(shelf_id)
+                .order_by(OrderBy.DOWNLOADS)[1, SAMPLE_LIMIT]
+            )
+            if result["results"]:
+                return feeds.publications_group(
+                    name,
+                    result["total"],
+                    f"{Endpoint.BOOKSHELVES}?id={shelf_id}",
+                    result["results"],
+                )
 
         groups = [feeds.navigation_group()]
         for title, order in (
@@ -200,8 +192,9 @@ class PageBuilder:
             group = top_group(title, order)
             if group:
                 groups.append(group)
-        for cat in CuratedBookshelves.homepage_order():
-            group = category_group(cat)
+        seasonal = feeds.rotated(list(SEASONAL_SHELVES[date.today().month]))
+        for shelf_id, name in seasonal[:2]:
+            group = featured_group(shelf_id, name)
             if group:
                 groups.append(group)
 
