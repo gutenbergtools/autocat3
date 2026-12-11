@@ -334,12 +334,14 @@ class Catalog:
     def __init__(self, engine):
         self.engine = engine
 
-    def _apply_timeout(self, conn) -> None:
+    def _apply_timeout(self, conn, cap_ms: Optional[int] = None) -> None:
         """Cap the next statement at what is left of the request budget."""
         deadline = _deadline.get()
         if deadline is None:
             return
         remaining = int((deadline - time.monotonic()) * 1000)
+        if cap_ms is not None:
+            remaining = min(remaining, cap_ms)
         if remaining <= 0:
             raise QueryTimeout("The request time budget ran out.")
         conn.execute(text(f"SET statement_timeout = {remaining}"))
@@ -384,7 +386,9 @@ class Catalog:
         with self._connection() as conn:
             rows = conn.execute(q.build(with_count=with_count)).fetchall()
             if q.can_fallback() and not rows:
-                self._apply_timeout(conn)
+                # Fuzzy is a safety net, not a promise. Cap it so a flood of
+                # junk queries cannot spend the whole budget on trigram scans.
+                self._apply_timeout(conn, cap_ms=1000)
                 rows = conn.execute(
                     q.build(with_count=with_count, fuzzy=True)
                 ).fetchall()

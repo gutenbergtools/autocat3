@@ -416,6 +416,14 @@ class RequestBudgetTests(unittest.TestCase):
         self.assertTrue(statements[0].startswith("SET statement_timeout = 4"))
         self.assertEqual(statements[-1], "SET statement_timeout = 5000")
 
+    def test_fuzzy_statement_is_capped_at_one_second(self):
+        conn = Mock()
+        with request_budget(5):
+            Catalog(None)._apply_timeout(conn, cap_ms=1000)
+        value = int(str(conn.execute.call_args.args[0]).rsplit("=", 1)[-1])
+        self.assertGreater(value, 0)
+        self.assertLessEqual(value, 1000)
+
 
 class CacheTests(unittest.TestCase):
     def setUp(self):
