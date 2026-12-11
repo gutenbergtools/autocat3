@@ -97,10 +97,10 @@ SAMPLE_LIMIT = 15
 # bookshelves table.
 SEASONAL_SHELVES = {
     1: ((82, "Adventure"), (13, "Best Books Ever Listings"), (68, "Science Fiction")),
-    2: ((60, "Poetry"), (39, "Gothic Fiction"), (41, "Historical Fiction")),
+    2: ((60, "Poetry"), (47, "Love"), (6, "African American Writers"), (39, "Gothic Fiction")),
     3: ((403, "Science Fiction by Women"), (115, "Botany"), (154, "Animals-Wild-Birds")),
-    4: ((115, "Botany"), (150, "Animal"), (216, "Children's Myths, Fairy Tales, etc.")),
-    5: ((75, "Travel"), (41, "Historical Fiction"), (20, "Children's Literature")),
+    4: ((115, "Botany"), (150, "Animal"), (60, "Poetry"), (216, "Children's Myths, Fairy Tales, etc.")),
+    5: ((75, "Travel"), (41, "Historical Fiction"), (20, "Children's Literature"), (240, "Mother Earth")),
     6: ((75, "Travel"), (82, "Adventure"), (152, "Animals-Wild")),
     7: ((75, "Travel"), (82, "Adventure"), (152, "Animals-Wild")),
     8: ((75, "Travel"), (82, "Adventure"), (152, "Animals-Wild")),
