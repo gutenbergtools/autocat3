@@ -202,6 +202,10 @@ class FeedHandlerTests(unittest.TestCase):
     def test_mount_config_caches_feeds_for_a_day_unless_overridden(self):
         headers = dict(OPDS_MOUNT_CONFIG["/opds"]["tools.response_headers.headers"])
         self.assertEqual(headers["Surrogate-Control"], "max-age=86400")
+        # Browsers store nothing. Only Fastly caches, through the
+        # Surrogate-Control header it strips before responding.
+        self.assertEqual(headers["Cache-Control"], "no-store")
+        self.assertNotIn("Pragma", headers)
         # Normal handlers leave the mount header in effect. Only search
         # and error handlers replace it, which other tests cover.
         feed, _catalog = make_feed()

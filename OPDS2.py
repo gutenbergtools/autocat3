@@ -72,10 +72,10 @@ OPDS_MOUNT_CONFIG = {
             ("Access-Control-Allow-Origin", "*"),
             ("Access-Control-Allow-Methods", "GET"),
             ("Access-Control-Allow-Headers", "Accept, Content-Type"),
-            # Fastly reads Surrogate-Control and strips it before the client.
-            # _no_store() replaces both headers for search and errors.
-            ("Cache-Control", "no-cache, must-revalidate"),
-            ("Pragma", "no-cache"),
+            # Fastly reads Surrogate-Control and strips it before the client,
+            # so the edge can cache while browsers store nothing.
+            # _no_store() also sets Surrogate-Control to no-store.
+            ("Cache-Control", "no-store"),
             ("Surrogate-Control", "max-age=86400"),
         ],
     }

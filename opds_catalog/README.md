@@ -116,10 +116,11 @@ has its own copy of the worker cache.
 | Yes | Index, bookshelf groups, bookshelf and LoCC navigation |
 | No | Shelf and LoCC book pages, `subjects`, `search`, `publications` |
 
-Browsers use `Cache-Control`, set in `OPDS_MOUNT_CONFIG`. The `/opds` tree
-turns off `tools.expires` so a handler can override it. `_no_store()` sets
-both headers to `no-store`, so search and error responses are never cached by
-Fastly or the browser.
+Browsers get `Cache-Control: no-store` on every feed, set in
+`OPDS_MOUNT_CONFIG`. The `/opds` tree turns off `tools.expires` so a handler
+can override it. Fastly alone caches, through `Surrogate-Control`.
+`_no_store()` also sets `Surrogate-Control` to `no-store`, so search and
+error responses are never cached by Fastly or the browser.
 
 Approximate page sizes: index 0.2 MB of JSON, bookshelf group pages 0.1 to
 0.4 MB each, shelf and LoCC book pages about 30 KB, search about 32 KB.
