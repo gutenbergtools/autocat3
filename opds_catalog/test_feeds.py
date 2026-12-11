@@ -316,6 +316,16 @@ class FeedHandlerTests(unittest.TestCase):
         feed.search(query="love")
         catalog.get_opds_facets.assert_called_once()
 
+    def test_facets_only_computed_for_small_result_sets(self):
+        feed, catalog = make_feed(result_page(total=20000))
+        with patch("opds_catalog.pages.language_label", str):
+            feed.search(query="fiction")
+        catalog.get_opds_facets.assert_not_called()
+
+        feed, catalog = make_feed(result_page(total=5))
+        feed.search(query="love")
+        catalog.get_opds_facets.assert_called_once()
+
 
 class SchemaValidationTests(unittest.TestCase):
     """Each kind of successful page must be valid against the OPDS schema."""

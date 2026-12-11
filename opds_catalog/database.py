@@ -486,15 +486,17 @@ class Catalog:
                             book_id=scoped.c.book_id)
                 )
             langs = langs.subquery("langs")
+            # Presence only, no counts. Counting every language over the
+            # whole result set costs more than the information is worth.
             languages = (
                 select(
                     literal_column("'language'").label("facet"),
                     langs.c.lang.label("key"),
                     cast(null(), Text).label("label"),
-                    func.count().label("count"),
+                    cast(null(), Integer).label("count"),
                 )
-                .group_by(langs.c.lang)
-                .order_by(func.count().desc())
+                .distinct()
+                .order_by(langs.c.lang)
             )
             if language_limit is not None:
                 languages = languages.limit(max(1, int(language_limit)))

@@ -23,6 +23,7 @@ import cherrypy
 from . import feeds
 from .database import Catalog, QueryTimeout, request_budget
 from .constants import (
+    MAX_RESULTS,
     SAMPLE_LIMIT,
     SEASONAL_SHELVES,
     Crosswalk,
@@ -118,7 +119,15 @@ class PageBuilder:
                         "sort_order": listing.sort_order,
                     },
                 )
-                if with_facets:
+                # Facet counts scan the whole result set. Only compute them
+                # inside the browsable window, where the cost is bounded
+                # and the counts are useful for narrowing. Above it, the
+                # feed still gets sort links and the static language list.
+                if (
+                    with_facets
+                    and result["total"] is not None
+                    and result["total"] <= MAX_RESULTS
+                ):
                     facet_counts = self.catalog.get_opds_facets(
                         scope,
                         lang=listing.lang,
