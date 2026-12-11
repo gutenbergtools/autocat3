@@ -252,7 +252,7 @@ def get_app():
     opds = OPDSFeed()
     d.connect('opds', r'/opds/', controller=opds, action='index')
     for action in ('search', 'bookshelves', 'bookshelf_groups', 'loccs',
-                   'subjects', 'also', 'publications'):
+                   'subjects', 'publications'):
         d.connect('opds_' + action, '/opds/' + action, controller=opds, action=action)
 
     cherrypy.log("Mounting root", context='ENGINE', severity=logging.INFO)

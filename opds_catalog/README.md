@@ -62,7 +62,7 @@ OPDS error document, so check `error.log` when a feed fails.
 3. Build the page in `pages.py`.
 4. Add the CherryPy handler in `OPDS2.py`.
 5. Decide how the page is cached. Add `@cached` only for navigation pages
-   and single fixed pages like the index and bookshelf groups. Book pages
+   and single fixed pages like the index. Book pages
    are cached by Fastly, and `_no_store()` turns caching off entirely. See
    [Caching and headers](#caching-and-headers).
 6. Add a test. For a feed page, also add it to `SchemaValidationTests` in
@@ -102,9 +102,8 @@ Fastly caches every OPDS page except search and errors. That includes the
 book pages, which is fine because the catalog data only changes when the
 materialized view refreshes once a day.
 
-The worker cache holds fixed pages with few variants: navigation, the
-index, and the bookshelf groups (one page per category, linked from the
-index). The index is a single page with no variants, so it costs one
+The worker cache holds fixed pages with few variants: navigation and
+the index. The index is a single page with no variants, so it costs one
 entry. Navigation pages are the bookshelf category list, the shelves in a
 category, and the LoCC class lists. There are few of those and they are
 small. Shelf, LoCC, subject and search book pages come in too many
@@ -113,7 +112,7 @@ has its own copy of the worker cache.
 
 | Cached in worker | Pages |
 | --- | --- |
-| Yes | Index, bookshelf groups, bookshelf and LoCC navigation |
+| Yes | Index, bookshelf and LoCC navigation |
 | No | Shelf and LoCC book pages, `subjects`, `search`, `publications` |
 
 Browsers get `Cache-Control: no-store` on every feed, set in

@@ -74,17 +74,6 @@ class PageBuilder:
             q.order_by(OrderBy.DOWNLOADS)
         return self.catalog.execute(q[listing.page, listing.limit])
 
-    def _shelf_sample(self, shelf_id: int, seen: set, with_count: bool) -> Dict:
-        """Return popular books from a shelf, excluding books already shown."""
-        q = self._query(OPDS_SMALL).bookshelf_id(shelf_id)
-        if seen:
-            q.where("book_id <> ALL(:seen_ids)", seen_ids=list(seen))
-        result = self.catalog.execute(
-            q.order_by(OrderBy.DOWNLOADS)[1, SAMPLE_LIMIT], with_count=with_count
-        )
-        feeds.mark_seen(seen, result.get("results", []))
-        return result
-
     def _books_on_class(self, code: str) -> int:
         """Count books filed directly on a top-level LoCC class."""
         if len(code) != 1:
@@ -226,32 +215,6 @@ class PageBuilder:
             items,
             f"{Endpoint.BOOKSHELVES}?category={cat.name}",
             Endpoint.BOOKSHELVES,
-            title=cat.genre,
-        )
-
-    def _build_bookshelf_groups(self, cat: CuratedBookshelves) -> Dict:
-        """List a category's shelves with a sample from each."""
-        seen = set()
-        shelves = cat.shelves
-        counts = self.catalog.bookshelf_counts([sid for sid, _ in shelves])
-        groups = []
-        for sid, name in feeds.rotated(shelves):
-            result = self._shelf_sample(sid, seen, with_count=False)
-            if result["results"]:
-                groups.append(
-                    feeds.publications_group(
-                        name,
-                        counts.get(sid, 0),
-                        f"{Endpoint.BOOKSHELVES}?id={sid}",
-                        result["results"],
-                    )
-                )
-
-        return feeds.groups_feed(
-            groups,
-            f"{Endpoint.BOOKSHELF_GROUPS}?category={cat.name}",
-            Endpoint.ROOT,
-            number_of_items=len(cat.shelf_names),
             title=cat.genre,
         )
 

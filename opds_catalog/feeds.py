@@ -34,7 +34,6 @@ from .publications import catalog_url
 __all__ = [
     "FeedUrls",
     "Listing",
-    "book_id",
     "error_feed",
     "facet",
     "facets",
@@ -42,7 +41,6 @@ __all__ = [
     "groups_feed",
     "home_navigation",
     "link",
-    "mark_seen",
     "nav",
     "navigation_feed",
     "navigation_group",
@@ -422,22 +420,6 @@ def subject_links(
 # =============================================================================
 # Publication previews
 # =============================================================================
-
-
-def book_id(pub: Dict) -> Optional[int]:
-    """Extract the numeric Gutenberg id from an OPDS publication."""
-    try:
-        ident = pub["metadata"]["identifier"]
-        if isinstance(ident, str) and "/ebooks/" in ident:
-            return int(ident.rstrip("/").rsplit("/", 1)[-1])
-    except (KeyError, ValueError, AttributeError, TypeError):
-        pass
-    return None
-
-
-def mark_seen(seen: set, pubs: List[Dict]) -> None:
-    """Record publication ids so later samples skip them."""
-    seen.update(bid for bid in map(book_id, pubs) if bid is not None)
 
 
 def rotated(items: List) -> List:

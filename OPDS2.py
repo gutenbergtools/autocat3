@@ -105,9 +105,9 @@ class OPDSFeed(PageBuilder):
     """HTTP handlers and request-level error handling."""
 
     # Only fixed pages with few variants go in the worker cache:
-    # navigation, the index, and the bookshelf groups (one page per
-    # category). Shelf, LoCC, subject and search book pages have too many
-    # parameter variants to be worth the memory, so Fastly caches those.
+    # navigation and the index. Shelf, LoCC, subject and search book
+    # pages have too many parameter variants to be worth the memory,
+    # so Fastly caches those.
     @cached
     def _bookshelf_navigation(self):
         """Cached list of bookshelf categories."""
@@ -206,22 +206,12 @@ class OPDSFeed(PageBuilder):
         return self._bookshelf_navigation()
 
     @cherrypy.expose
-    @cached
     def bookshelf_groups(self, category: Optional[str] = None, **_):
-        """List a category's shelves with publication previews."""
-        if category is None:
-            return self._error_feed(
-                "Category required",
-                "A bookshelf category is required.",
-                Endpoint.BOOKSHELF_GROUPS,
-                status=HTTPStatus.BAD_REQUEST,
-            )
-        return self._category_feed(
-            category,
-            f"{Endpoint.BOOKSHELF_GROUPS}?category={category}",
-            Endpoint.ROOT,
-            self._build_bookshelf_groups,
-        )
+        """Redirect the old category preview URL to the category listing."""
+        target = Endpoint.BOOKSHELVES
+        if category:
+            target = f"{target}?category={category}"
+        raise cherrypy.HTTPRedirect(target, status=HTTPStatus.FOUND)
 
     @cherrypy.expose
     def loccs(

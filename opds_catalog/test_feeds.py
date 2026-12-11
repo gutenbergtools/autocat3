@@ -226,10 +226,8 @@ class FeedHandlerTests(unittest.TestCase):
         self.assertEqual(error["metadata"]["title"], "Category not found")
         self.assertEqual(cherrypy.response.headers["Surrogate-Control"], "no-store")
 
-        cherrypy.response.status = 200
-        error = feed.bookshelf_groups()
-        self.assertEqual(cherrypy.response.status, 400)
-        self.assertEqual(error["metadata"]["title"], "Category required")
+        with self.assertRaises(cherrypy.HTTPRedirect):
+            feed.bookshelf_groups()
 
     def test_publication_and_missing_publication(self):
         feed, _catalog = make_feed()
@@ -271,11 +269,6 @@ class FeedHandlerTests(unittest.TestCase):
         feed.index()
         calls = catalog.execute.call_count
         feed.index()
-        self.assertEqual(catalog.execute.call_count, calls)
-
-        feed.bookshelf_groups(category="LITERATURE")
-        calls = catalog.execute.call_count
-        feed.bookshelf_groups(category="LITERATURE")
         self.assertEqual(catalog.execute.call_count, calls)
 
         feed.bookshelves(category="LITERATURE")
@@ -329,7 +322,6 @@ class SchemaValidationTests(unittest.TestCase):
             "bookshelf navigation": feed.bookshelves(),
             "category navigation": feed.bookshelves(category="LITERATURE"),
             "shelf books": feed.bookshelves(id=68),
-            "shelf groups": feed.bookshelf_groups(category="LITERATURE"),
             "classification navigation": feed.loccs(),
             "classification children": feed.loccs(parent="B"),
             "classification books": feed.loccs(parent="B", general="1"),

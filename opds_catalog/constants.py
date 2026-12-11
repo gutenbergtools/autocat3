@@ -48,7 +48,6 @@ class Endpoint:
     ROOT = "/opds/"
     SEARCH = "/opds/search"
     BOOKSHELVES = "/opds/bookshelves"
-    BOOKSHELF_GROUPS = "/opds/bookshelf_groups"
     LOCCS = "/opds/loccs"
     SUBJECTS = "/opds/subjects"
     PUBLICATIONS = "/opds/publications"
