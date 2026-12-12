@@ -15,6 +15,7 @@ The bibrec page.
 from __future__ import unicode_literals
 
 import cherrypy
+from cherrypy.lib import caching
 
 from libgutenberg import GutenbergGlobals as gg
 from i18n_tool import ugettext as _
@@ -55,13 +56,20 @@ class BibrecPage (Page.Page):
         return None, None
 
 
-    @cherrypy.config(**{'tools.expires.secs': 3600})
     def index (self, **dummy_kwargs):
         """ A bibrec page. """
 
         os = BaseSearcher.OpenSearch ()
 
         os.log_request ('bibrec')
+
+        # For caching purposes, redirect non-HTML formats to a URL with
+        # an explicit format param and don't cache the page as the rendering
+        # depends on User-Agent.
+        if os.format != 'html':
+            if not cherrypy.request.params.get('format'):
+                raise cherrypy.HTTPRedirect(os.url(format=os.format))
+            caching.expires(secs=0, force=True)
 
         dc = BaseSearcher.DC (cherrypy.engine.pool)
 
