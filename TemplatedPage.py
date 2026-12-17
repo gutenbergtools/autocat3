@@ -21,6 +21,7 @@ import cherrypy
 
 import Formatters
 import BaseSearcher
+from Page import set_page_default_expires
 
 
 class TemplatedPage (object):
@@ -41,6 +42,8 @@ class TemplatedPage (object):
 
         # Send HTTP content-type header.
         cherrypy.response.headers['Content-Type'] = self.CONTENT_TYPE
+
+        set_page_default_expires()
 
         template = Formatters.formatters[self.FORMATTER].templates[template]
         ctxt = genshi.template.Context (cherrypy = cherrypy, bs = BaseSearcher, **kwargs)

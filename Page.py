@@ -13,9 +13,11 @@ Base class for all pages.
 """
 from __future__ import unicode_literals
 
+from datetime import date, datetime, timedelta
 import logging
 
 import cherrypy
+from cherrypy.lib import caching, httputil
 
 from libgutenberg.DublinCore import DublinCore
 from libgutenberg.MediaTypes import mediatypes as mt
@@ -24,6 +26,18 @@ from libgutenberg.GutenbergDatabase import DatabaseError
 import BaseSearcher
 import Formatters
 from i18n_tool import ugettext as _
+
+
+def set_page_default_expires():
+    # Enable all pages to be cached until midnight tonight local server
+    # time by setting the Expire header if one hasn't been set already
+    # by the page.
+    response = cherrypy.serving.response
+    if 'Expires' not in response.headers:
+        # calculate seconds until next midnight server time
+        secs = (datetime.fromisoformat((date.today() + timedelta(days=1)).isoformat()) - datetime.now()).seconds
+        response.headers['Expires'] = httputil.HTTPDate(response.time + secs)
+
 
 class Page(object):
     """ Base for all pages. """
@@ -35,6 +49,8 @@ class Page(object):
     @staticmethod
     def format(os):
         """ Output page. """
+        set_page_default_expires()
+
         return Formatters.formatters[os.format].format(os.template, os)
 
 
@@ -96,6 +112,9 @@ class SearchPage(Page):
 
     def index(self, **kwargs):
         """ Output a search result page. """
+
+        # Don't cache search page results
+        caching.expires(secs=0, force=True)
 
         os = BaseSearcher.OpenSearch()
         os.log_request('search')

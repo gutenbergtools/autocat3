@@ -198,9 +198,6 @@ def get_app():
     d.connect('metrics', r'/metrics/',
                controller=MetricsPage.MetricsPage())
 
-    d.connect('metrics', r'/metrics/',
-               controller=MetricsPage.MetricsPage())
-
     d.connect('stats', r'/stats/',
                controller=Page.NullPage(), _static=True)
 
