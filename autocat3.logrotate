@@ -3,6 +3,7 @@
 /var/lib/autocat/log/error.log
 {
         # user and group that own the log directory
+        # values below are those used on ibiblio
         su autocat pgweb
         rotate 7
         daily
