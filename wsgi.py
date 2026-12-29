@@ -28,6 +28,8 @@ def exit_on_term():
 
 signalhandler = SignalHandler(cherrypy.engine)
 signalhandler.handlers['SIGTERM'] = exit_on_term
+# leave SIGUSR1 to gunicorn, which uses it to reopen its log files
+del signalhandler.handlers['SIGUSR1']
 signalhandler.subscribe()
 
 # Run the engine but don't block on it

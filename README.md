@@ -97,6 +97,21 @@ sudo systemctl daemon-reload
 sudo systemctl enable autocat3.service
 ```
 
+### 7. Install the log rotation rule
+
+gunicorn does not rotate its own logs, so `autocat3.logrotate` rotates them daily and keeps 7 old copies:
+
+```bash
+sudo install -m 644 /var/lib/autocat/autocat3/autocat3.logrotate /etc/logrotate.d/autocat3
+ls -ld /var/lib/autocat/log   # Shows the user and group
+```
+
+If the user and group are not `autocat` and `pgweb`, change the `su` line in `/etc/logrotate.d/autocat3` to match, or logrotate may skip the logs. Then check the rule:
+
+```bash
+sudo logrotate -d /etc/logrotate.d/autocat3   # Dry run, changes nothing
+```
+
 ### 8. Start the service
 
 ```bash
