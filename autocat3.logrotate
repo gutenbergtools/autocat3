@@ -1,0 +1,23 @@
+# Install as /etc/logrotate.d/autocat3
+/var/lib/autocat/log/access.log
+/var/lib/autocat/log/error.log
+{
+        # user and group that own the log directory
+        # values below are those used on ibiblio
+        su autocat pgweb
+        rotate 7
+        daily
+        missingok
+        # rotate even if empty, so a missed USR1 is sent again the next day
+        ifempty
+        compress
+        delaycompress
+        create
+        sharedscripts
+        postrotate
+                # USR1 tells gunicorn to reopen its log files.
+                # MainPID is 0 when the service is stopped.
+                pid=$(systemctl show -p MainPID --value autocat3.service) || exit 1
+                if [ "$pid" -gt 1 ]; then kill -USR1 "$pid"; fi
+        endscript
+}
